@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: meridian-postgres
+    environment:
+      POSTGRES_DB: meridian_air
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local_dev_password_change_me
+    ports:
+      - "5432:5432"
+    volumes:
+      - meridian_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d meridian_air"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: meridian-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: meridian-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SQL_HOST: postgres
+      SQL_DB_NAME: meridian_air
+      SQL_USER: postgres
+      SQL_PASSWORD: local_dev_password_change_me
+      SQL_ADMIN_USER: postgres
+      SQL_ADMIN_PASSWORD: local_dev_password_change_me
+      REDIS_URL: redis://redis:6379
+      SEAT_HOLD_MINUTES: 10
+    ports:
+      - "3000:3000"
+
+volumes:
+  meridian_pg_data:

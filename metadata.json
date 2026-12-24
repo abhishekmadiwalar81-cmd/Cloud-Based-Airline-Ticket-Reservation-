@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Air",
+  "description": "Cloud-ready airline ticket reservation platform with flight search, interactive seat selection, expiring seat holds, e-tickets, staff flight management, and administrator oversight.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
